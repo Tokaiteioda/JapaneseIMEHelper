@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>JapaneseIMEHelper · 实体键盘验收</title>
+<style>
+:root{font:16px/1.65 "Microsoft YaHei UI",sans-serif;color:#122f32;background:#f3f6f3;accent-color:#07644f}
+*{box-sizing:border-box}main{max-width:920px;margin:auto;padding:4vh 26px 8vh}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #bfd1cc;padding-bottom:12px;gap:12px}
+h1{font-weight:600;font-size:30px;line-height:1.25;margin:14px 0}h2{font-size:18px}
+header b{color:#006451;letter-spacing:.04em}p{max-width:75ch}small{color:#415e59}
+button{font:inherit;cursor:pointer;color:white;background:#135c4f;border:0;border-radius:7px;padding:7px 16px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+article{background:#fff;padding:18px;border-radius:10px;border:1px solid #d2e0d9}
+label{font-weight:bold}input,textarea,[contenteditable]{padding:10px 12px;margin:10px 0;border:1px solid #96aba4;display:block;border-radius:6px;width:100%;min-height:56px;font:21px/1.5 "Yu Gothic UI",sans-serif;overflow-wrap:anywhere}
+textarea,[contenteditable]{min-height:100px}output{color:#0a6151;font-size:14px}
+:focus-visible{outline:3px solid #118374;outline-offset:2px}li{margin-bottom:5px}
+@media(max-width:680px){section{grid-template-columns:1fr}main{padding:20px}h1{font-size:25px}}
+</style></head><body><main>
+<header><b>JapaneseIMEHelper　/　离线测试</b><button type="button" id="reset">全部清空</button></header>
+<h1>按下数字后，确认选中了哪一行</h1>
+<p>切到微软日语输入法「あ」。用实体键盘输入 <b>toukyo</b>，等带编号的预测出现。记住这次的目标词，直接按上排对应数字。核对文字只出现一次，焦点仍留在原框。换个输入框再试。</p>
+<section>
+<article><label for="a">单行输入</label><input id="a" autocomplete="off" spellcheck="false"><output></output></article>
+<article><label for="b">切换焦点</label><input id="b" autocomplete="off" spellcheck="false"><output></output></article>
+<article><label for="c">多行文本</label><textarea id="c" autocomplete="off" spellcheck="false"></textarea><output></output></article>
+<article><label id="rl">富文本编辑</label><div role="textbox" aria-multiline="true" aria-labelledby="rl" contenteditable="true" spellcheck="false"></div><output></output></article>
+</section>
+<h2>再检查三种容易混淆的情况</h2>
+<ol>
+<li>重输相同读音，手动按一次 Tab，再按编号。确认没有多跳一行。空格转换、翻页、Esc 和回车按微软原有操作对照。</li>
+<li>在第一个框显示预测后，直接点第二个框再按 1。第二个框应收到普通数字。日语 A 模式及中文、英文下再试日期或金额。</li>
+<li>按住 F2 再输入数字，或在托盘暂停工具。与退出工具时的行为比较。出现错选或漏字先停止，记录「当前检测状态」的原因。</li>
+</ol>
+<small>页面只显示浏览器提供的合成状态和结束次数。取消也可能触发合成结束，是否正确选词请看实际文字。请只用测试内容。此页面没有网络请求，不读取和保存输入内容。</small>
+</main><script>
+const reset=document.getElementById('reset')
+for(const field of document.querySelectorAll('input,textarea,[contenteditable]')){
+ const indicator=field.nextElementSibling
+ let count=0,active=false
+ function show(){indicator.textContent=(active?'合成中':'未在合成')+'　·　结束 '+count+' 次'}
+ field.addEventListener('compositionstart',()=>{active=true;show()})
+ field.addEventListener('compositionend',()=>{active=false;count++;show()})
+ reset.addEventListener('click',()=>{if(field.isContentEditable)field.replaceChildren();else field.value='';count=0;active=false;show()})
+ show()
+}
+</script></body></html>
